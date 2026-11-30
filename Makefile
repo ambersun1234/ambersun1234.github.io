@@ -12,7 +12,11 @@ serve:
 		--volume="$(shell pwd):/srv/jekyll" \
 		-p 4000:4000 -p 35729:35729 jekyll/jekyll \
 		sh -c "git config --system --add safe.directory '*' && \
-				jekyll serve --trace \
+				bundle config set --local path 'vendor/bundle' && \
+				bundle install && \
+				bundle exec jekyll serve \
+				--host 0.0.0.0 \
+				--trace \
 				--incremental \
 				--livereload \
 				--force_polling true"
