@@ -129,11 +129,59 @@ spec:
 需要注意的是 Resource name 需要使用 **複數**\
 而這個名字需要符合 DNS subdomain 的規則(可參考 [DNS Subdomain Names](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names))
 
-## Installation
+### Installation
 `$ kubectl apply -f crd.yaml`\
 建立 CRD 之後你的所有 kubectl 操作都跟內建的 Resource 一樣
 
-## CRD Cluster Role
+### A Big CRD or Multiple Small CRDs?
+到現在我們已經知道 CRD 的好處了\
+那問題就變成，你需要的是一個非常大的 CRD 還是根據業務場景拆分成多個不同的 CRD
+
+就結論來說，拆分成多個 CRD 會比較好\
+因為管理起來比較方便\
+具體點是，如果是一整個大 CRD，reconcile 的過程中他可能就會 go through 很多他不需要走過的邏輯\
+你要去 debug 反而是加倍困難的
+
+不要去擔心你有太多 CRD，反而去擔心你有沒有寫出爛的 CRD
+
+# CRD Example with client-go
+```go
+func (s *Service) CreateFoo(name, value string) error {
+    foo := &crd.Foo{
+        TypeMeta: metaV1.TypeMeta{
+            Kind:       "Foo",
+            APIVersion: "foo.example.com/v1",
+        },
+        ObjectMeta: metaV1.ObjectMeta{
+            Name: name,
+        },
+        Spec: crd.FooSpec{
+            Value: value,
+        },
+    }
+
+    object, err := runtime.DefaultUnstructuredConverter.ToUnstructured(foo)
+    if err != nil {
+        return err
+    }
+
+    _, err = s.dynamicClient.Resource(crd.GVR).
+        Namespace("default").
+        Create(context.TODO(), &unstructured.Unstructured{Object: object}, metaV1.CreateOptions{})
+
+    return err
+}
+```
+
+> 可參考 [ambersun1234/blog-labs/k8s-crd](https://github.com/ambersun1234/blog-labs/tree/master/k8s-crd)
+
+client-go 在建立 CR 的時候需要使用 `dynamic-client`\
+因為 clientset 並不知道你的 Custom Resource 是什麼\
+所以你需要透過 `dynamic-client` 來操作
+
+可以參考 [Kubernetes 從零開始 - 如何測試你的 Kubernetes 應用程式？ \| Shawn Hsu](../../kubernetes/kubernetes-test)
+
+## Custom Resource Cluster Role
 要能夠操作 CRD 你需要一定的權限\
 一般情況下你是 cluster admin 你不一定需要設定 rule 才可以操作 CRD\
 對於服務來說，你需要設定一個 `ClusterRole` 來讓你的服務可以操作 CRD
@@ -174,43 +222,6 @@ rules:
 ```
 
 > 你可以使用 `$ kubectl auth can-i get foo` 測試你有沒有權限
-
-## CRD Example with client-go
-```go
-func (s *Service) CreateFoo(name, value string) error {
-    foo := &crd.Foo{
-        TypeMeta: metaV1.TypeMeta{
-            Kind:       "Foo",
-            APIVersion: "foo.example.com/v1",
-        },
-        ObjectMeta: metaV1.ObjectMeta{
-            Name: name,
-        },
-        Spec: crd.FooSpec{
-            Value: value,
-        },
-    }
-
-    object, err := runtime.DefaultUnstructuredConverter.ToUnstructured(foo)
-    if err != nil {
-        return err
-    }
-
-    _, err = s.dynamicClient.Resource(crd.GVR).
-        Namespace("default").
-        Create(context.TODO(), &unstructured.Unstructured{Object: object}, metaV1.CreateOptions{})
-
-    return err
-}
-```
-
-> 可參考 [ambersun1234/blog-labs/k8s-crd](https://github.com/ambersun1234/blog-labs/tree/master/k8s-crd)
-
-client-go 在建立 CR 的時候需要使用 `dynamic-client`\
-因為 clientset 並不知道你的 Custom Resource 是什麼\
-所以你需要透過 `dynamic-client` 來操作
-
-可以參考 [Kubernetes 從零開始 - 如何測試你的 Kubernetes 應用程式？ \| Shawn Hsu](../../kubernetes/kubernetes-test)
 
 # Custom Resource Versioning
 你知道 Custom Resource 也可以迭代的嗎？\
@@ -489,3 +500,4 @@ start with an alphabetic character, and end with an alphanumeric character
 + [What does 'storage' means in Kubernetes CRD?](https://stackoverflow.com/questions/69558910/what-does-storage-means-in-kubernetes-crd)
 + [Managing different versions of CRD in the operator-idk controller](https://github.com/operator-framework/operator-sdk/issues/6324)
 + [Add deprecated information for API](https://github.com/kubernetes-sigs/kubebuilder/issues/2116)
++ [SaaS with Kubernetes Operators and Garbage Collection](https://kube.fm/saas-with-kubernetes-operators-and-garbage-collection-alex)
