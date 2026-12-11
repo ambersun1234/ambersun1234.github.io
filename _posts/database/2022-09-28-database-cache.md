@@ -141,7 +141,7 @@ cache 找不到，理論上就是去 database 找對吧\
 
 # Cache Strategies
 ## Cache Aside(Read Aside)
-![](https://www.prisma.io/dataguide/static/ef9dda8c508f666cdb64e3e67b12f27c/d880f/cache-aside.png)
+![](https://www.prisma.io/dataguide/static/d5c1a0514a88451b00678b1eb6e97519/663f3/cache-aside.png)
 > ref: [Introduction to database caching](https://www.prisma.io/dataguide/managing-databases/introduction-database-caching)
 
 這大概是最常見的 cache 策略之一了\
@@ -169,7 +169,7 @@ Cache Aside 在大多數情況下都是很好的解決辦法\
 > 可參考 [關於 Python 你該知道的那些事 - GIL(Global Interpreter Lock) \| Shawn Hsu](../../random/python-gil)
 
 ## Read Through
-![](https://www.prisma.io/dataguide/static/ea53bdb85f36e30cdeee2f4faca908a6/d880f/read-through.png)
+![](https://www.prisma.io/dataguide/static/0461532a74dce9d905a49877c8dfc4fe/663f3/read-through.png)
 > ref: [Introduction to database caching](https://www.prisma.io/dataguide/managing-databases/introduction-database-caching)
 
 長的跟 [Cache Aside](#cache-asideread-aside) 很像\
@@ -189,7 +189,7 @@ Cache Aside 在大多數情況下都是很好的解決辦法\
 缺點呢，也一樣會有資料 **不一致** 的問題
 
 ## Write Through
-![](https://www.prisma.io/dataguide/static/ca5ab292ecc451ab99f380bc101ea126/d880f/write-through.png)
+![](https://www.prisma.io/dataguide/static/5b39a0bfb30e192f3d2c22513902f093/663f3/write-through.png)
 > ref: [Introduction to database caching](https://www.prisma.io/dataguide/managing-databases/introduction-database-caching)
 
 解決 **不一致** 最簡單的解法就是\
@@ -207,7 +207,7 @@ Write Through 的概念就是，每一次的更新，都一起更新 cache 跟 d
 因此配合 [Read Through](#read-through) 可以解決資料不一致的問題
 
 ## Write Back(Write Behind)
-![](https://www.prisma.io/dataguide/static/f950c899e6be1b733a8fff259cb4dd82/d880f/write-back.png)
+![](https://www.prisma.io/dataguide/static/4a9a90a57ea6eb35d877084f1bdee98b/663f3/write-back.png)
 > ref: [Introduction to database caching](https://www.prisma.io/dataguide/managing-databases/introduction-database-caching)
 
 [Write Through](#write-through) 每一次都要寫回去，overhead 會太重\
@@ -220,7 +220,7 @@ Write Through 的概念就是，每一次的更新，都一起更新 cache 跟 d
 合併兩者的優勢，組合成 最佳讀寫策略
 
 ## Write Around
-![](https://www.prisma.io/dataguide/static/476bcd7061339deb7071e25444cb662f/d880f/write-around.png)
+![](https://www.prisma.io/dataguide/static/5c612d4d8faf16b6a99c4648a785ff12/663f3/write-around.png)
 > ref: [Introduction to database caching](https://www.prisma.io/dataguide/managing-databases/introduction-database-caching)
 
 仔細看可以發現他是 [Cache Aside](#cache-asideread-aside) 與 [Read Through](#read-through) 的結合體\
