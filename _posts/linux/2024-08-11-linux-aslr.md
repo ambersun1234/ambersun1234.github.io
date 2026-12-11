@@ -1,10 +1,12 @@
 ---
 title: Linux Kernel - Address Space Layout Randomization
 date: 2024-08-11
-categories: [linux-kernel]
+categories: [linux]
 tags: [linux, aslr, prng, pie]
 description: 本篇文章將會介紹 ASLR 以及 PIE 的概念，並且透過程式碼實作以及實驗來驗證 ASLR 的 entropy
 math: true
+redirect_from:
+    - /linux-kernel/linux-clock/
 ---
 
 > 本篇文章是備份自我之前上 Jserv 老師的課程作業內容\
