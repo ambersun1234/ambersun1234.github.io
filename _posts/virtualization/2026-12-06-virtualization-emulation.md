@@ -57,7 +57,7 @@ guest 不知道自己是 guest，也就是它以為他在最高權限模式下�
 其實你應該看過類似的概念\
 比方說 C 語言, Non-PIE 預設起始地址是 `0x00400000` 這是虛擬地址，要實際映射到 physical address
 
-> 可參考 [Linux Kernel - Address Space Layout Randomization \| Shawn Hsu](../../linux-kernel/linux-aslr)
+> 可參考 [Linux Kernel - Address Space Layout Randomization \| Shawn Hsu](../../linux/linux-aslr)
 
 加上虛擬機，它就會變成是
 
